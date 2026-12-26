@@ -133,7 +133,7 @@
  *   five 365-day time-series charts on the `Charts` tab and emails them as
  *   inline PNGs every Sunday around 8 AM.
  * - Web App Data Helpers: `getWaterGuruSheetReadOnlyData_()`,
- *   `getWaterGuruChartsHtmlData_()`, `getWaterGuruInteractiveChartsData_()`.
+ *   `getWaterGuruInteractiveChartsData_()`.
  *
  * ---------------------------------------------------------------------------
  * 6. MANIFEST & SERVICES (appsscript.json)

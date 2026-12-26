@@ -2327,18 +2327,3 @@ function generateDosingPlan(reading, cyaGuard, seasonState, suspicion) {
     cassetteLow: cassetteLow,
   };
 }
-
-/**
- * Temporary one-time setup helper to store the remaining private configuration
- * values in Script Properties. Run once from the Apps Script toolbar, then
- * delete this function before pushing to GitHub.
- */
-function setupRemainingPrivateSecrets() {
-  const props = PropertiesService.getScriptProperties();
-  props.setProperties({
-    'CW_FALLBACK_ADMIN_EMAIL': 'sodakdave@gmail.com',
-    'CW_SCREENSHOT_FORM_ID': '1KkQpLn3CBMvP_VGO2rq2FK-3fRBLI0fj5aYI79oPvW0',
-    'CW_LESLIES_SAMPLE_FILE_ID': '13JXDV5IHqdQZH1ib8W-Z_Xpft3n6KO-F',
-  });
-  console.log('Remaining private secrets saved to Script Properties.');
-}

@@ -218,7 +218,7 @@ function parseWaterGuruCloudPool_(pool, latestTimestamp) {
       flowMeas.status === "RED" ||
       flowMeas.firstAlertCondition === "LOW" ||
       flowMeas.firstAlertCondition === "VERY_LOW" ||
-      (flowVal !== null && flowVal <= 2)
+      (flowVal !== null && flowVal <= 0.5)
     )) ||
     alerts.some(a =>
       a && a.source === "SKIMMER_FLOW" &&
@@ -356,6 +356,7 @@ function cognitoRefresh_(refreshToken) {
     return res.AuthenticationResult || null;
   } catch (e) {
     Logger.log("Token refresh failed, falling back to full SRP login: " + e.message);
+    PropertiesService.getScriptProperties().deleteProperty("WG_REFRESH_TOKEN");
     return null;
   }
 }

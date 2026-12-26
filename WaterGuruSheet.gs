@@ -790,61 +790,6 @@ function getWaterGuruSheetReadOnlyData_(maxRows) {
 }
 
 /**
- * Extracts the embedded pool health charts from the Charts tab as base64 PNG
- * data URLs for read-only HTML display in the Web App.
- *
- * @returns {{hasSheet: boolean, windowDays: number, charts: Array<{title: string, dataUrl: string}>}}
- */
-function getWaterGuruChartsHtmlData_() {
-  const props = PropertiesService.getScriptProperties();
-  const existingId = props.getProperty(WG_SPREADSHEET_ID_KEY);
-  if (!existingId) {
-    return { hasSheet: false, windowDays: WG_CHART_WINDOW_DAYS, charts: [] };
-  }
-
-  let ss;
-  try {
-    ss = SpreadsheetApp.openById(existingId);
-  } catch (err) {
-    console.warn('Unable to open WaterGuru spreadsheet for Charts HTML view: ' + err.message);
-    return { hasSheet: false, windowDays: WG_CHART_WINDOW_DAYS, charts: [] };
-  }
-
-  let chartsSheet = ss.getSheetByName(WG_CHARTS_TAB_NAME);
-  let charts = chartsSheet ? chartsSheet.getCharts() : [];
-
-  if (charts.length === 0) {
-    const readingsSheet = ss.getSheetByName(WG_SHEET_TAB_NAME);
-    if (readingsSheet && readingsSheet.getLastRow() >= 2) {
-      refreshWaterGuruCharts_(ss);
-      SpreadsheetApp.flush();
-      chartsSheet = ss.getSheetByName(WG_CHARTS_TAB_NAME);
-      charts = chartsSheet ? chartsSheet.getCharts() : [];
-    }
-  }
-
-  const chartItems = [];
-  for (let i = 0; i < charts.length; i++) {
-    const chart = charts[i];
-    const title =
-      (chart.getOptions() && chart.getOptions().get('title')) ||
-      'Pool Health Chart ' + (i + 1);
-    const blob = chart.getAs('image/png');
-    const dataUrl = 'data:image/png;base64,' + Utilities.base64Encode(blob.getBytes());
-    chartItems.push({
-      title: String(title),
-      dataUrl: dataUrl,
-    });
-  }
-
-  return {
-    hasSheet: true,
-    windowDays: WG_CHART_WINDOW_DAYS,
-    charts: chartItems,
-  };
-}
-
-/**
  * Reads time-series chemistry data from the Readings tab for interactive
  * browser charts in ChartsPage.html.
  *

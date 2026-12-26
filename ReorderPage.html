@@ -362,6 +362,8 @@
     var draftLinks = [];
     var isEditing = false;
     var isSaving = false;
+    var PASSCODE_STORAGE_KEY = 'clearwater_test_page_passcode';
+    var editPasscode = '';
 
     function escapeHtml(str) {
       return String(str || '')
@@ -396,9 +398,40 @@
 
     function enterEditMode() {
       clearStatus();
-      draftLinks = cloneLinks(savedLinks);
-      isEditing = true;
-      render();
+      var cached = '';
+      try {
+        cached = sessionStorage.getItem(PASSCODE_STORAGE_KEY) || '';
+      } catch (e) {}
+
+      var candidate = cached || window.prompt('Enter your Test Page passcode to edit Quick Reorder links:');
+      if (!candidate || !String(candidate).trim()) {
+        return;
+      }
+      candidate = String(candidate).trim();
+
+      var toggleBtn = document.getElementById('toggleEditBtn');
+      if (toggleBtn) toggleBtn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(function () {
+          if (toggleBtn) toggleBtn.disabled = false;
+          editPasscode = candidate;
+          try {
+            sessionStorage.setItem(PASSCODE_STORAGE_KEY, candidate);
+          } catch (e) {}
+          draftLinks = cloneLinks(savedLinks);
+          isEditing = true;
+          render();
+        })
+        .withFailureHandler(function (err) {
+          if (toggleBtn) toggleBtn.disabled = false;
+          editPasscode = '';
+          try {
+            sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+          } catch (e) {}
+          showStatus(err && err.message ? err.message : 'Incorrect passcode.', true);
+        })
+        .verifyTestPageAccess(candidate);
     }
 
     function cancelEditMode() {
@@ -471,10 +504,18 @@
         })
         .withFailureHandler(function (err) {
           isSaving = false;
+          var msg = err && err.message ? err.message : 'Unable to save links.';
+          if (/^Unauthorized:|passcode/i.test(msg)) {
+            editPasscode = '';
+            try {
+              sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+            } catch (e) {}
+            isEditing = false;
+          }
           render();
-          showStatus(err && err.message ? err.message : 'Unable to save links.', true);
+          showStatus(msg, true);
         })
-        .saveQuickReorderLinks(draftLinks);
+        .saveQuickReorderLinks(draftLinks, editPasscode);
     }
 
     function resetLinksToDefaults() {
@@ -493,10 +534,18 @@
         })
         .withFailureHandler(function (err) {
           isSaving = false;
+          var msg = err && err.message ? err.message : 'Unable to reset links.';
+          if (/^Unauthorized:|passcode/i.test(msg)) {
+            editPasscode = '';
+            try {
+              sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+            } catch (e) {}
+            isEditing = false;
+          }
           render();
-          showStatus(err && err.message ? err.message : 'Unable to reset links.', true);
+          showStatus(msg, true);
         })
-        .resetQuickReorderLinks();
+        .resetQuickReorderLinks(editPasscode);
     }
 
     function render() {

@@ -308,6 +308,13 @@ function processDriveReadingFile(fileIdOrUrl, options) {
   const seasonState = updateSeasonState(props, reading, persist);
   const suspicion = evaluateReadingSuspicion(props, reading, persist);
   const plan = generateDosingPlan(reading, cyaGuard, seasonState, suspicion);
+  if (persist) {
+    try {
+      logWaterGuruCloudToSheet({ name: reading.subject, measurements: [], alerts: [] }, reading, plan);
+    } catch (sheetErr) {
+      console.error('Failed to log Drive reading to sheet: ' + sheetErr.message);
+    }
+  }
   const htmlReport = saveDosingHtmlReportToDrive(reading, plan);
 
   sendClearWaterDosingEmail_(recipientEmail, reading, plan, htmlReport.webAppUrl);
@@ -391,6 +398,13 @@ function processFormScreenshotResponse(formResponse, isTest) {
     const seasonState = updateSeasonState(props, reading, persist);
     const suspicion = evaluateReadingSuspicion(props, reading, persist);
     const plan = generateDosingPlan(reading, cyaGuard, seasonState, suspicion);
+    if (persist) {
+      try {
+        logWaterGuruCloudToSheet({ name: reading.subject, measurements: [], alerts: [] }, reading, plan);
+      } catch (sheetErr) {
+        console.error('Failed to log Form screenshot reading to sheet: ' + sheetErr.message);
+      }
+    }
     const htmlReport = saveDosingHtmlReportToDrive(reading, plan);
 
     sendClearWaterDosingEmail_(recipientEmail, reading, plan, htmlReport.webAppUrl);

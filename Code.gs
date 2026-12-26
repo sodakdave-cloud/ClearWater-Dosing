@@ -447,12 +447,16 @@ function getQuickReorderLinks_() {
 }
 
 /**
- * Validates and persists updated Quick Reorder Links from the Reorder page.
+ * Validates and persists updated Quick Reorder Links from the Reorder page
+ * after verifying the Test Page passcode.
  *
  * @param {Array<{category: string, label: string, url: string}>} links Updated link list.
+ * @param {string} passcode Test Page passcode.
  * @returns {{links: Array<{category: string, label: string, url: string}>, savedAt: string}}
  */
-function saveQuickReorderLinks(links) {
+function saveQuickReorderLinks(links, passcode) {
+  verifyTestPagePasscode_(passcode);
+
   if (!Array.isArray(links)) {
     throw new Error('Links must be an array.');
   }
@@ -495,11 +499,15 @@ function saveQuickReorderLinks(links) {
 }
 
 /**
- * Clears any custom saved reorder links and restores the default QUICK_REORDER_LINKS.
+ * Clears any custom saved reorder links and restores the default QUICK_REORDER_LINKS
+ * after verifying the Test Page passcode.
  *
+ * @param {string} passcode Test Page passcode.
  * @returns {{links: Array<{category: string, label: string, url: string}>, resetAt: string}}
  */
-function resetQuickReorderLinks() {
+function resetQuickReorderLinks(passcode) {
+  verifyTestPagePasscode_(passcode);
+
   PropertiesService.getScriptProperties().deleteProperty(REORDER_LINKS_KEY);
   console.log('Reset quick reorder links to defaults.');
   return {

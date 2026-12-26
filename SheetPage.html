@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --primary-hover: #0284c7;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .readonly-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 75vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: #334155;
+      max-width: 280px;
+      word-break: break-word;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .json-details summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .json-pre {
+      margin: 6px 0 0;
+      padding: 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      max-width: 320px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      padding: 24px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+
+  <main class="container">
+    <div class="header">
+      <div>
+        <h1>WaterGuru Cloud Log (Read-Only)</h1>
+        <p>
+          <? if (sheetData.hasSheet && sheetData.totalRows > 0) { ?>
+            Showing latest <?= sheetData.displayedRows ?> of <?= sheetData.totalRows ?> logged readings (newest first)
+          <? } else { ?>
+            WaterGuru Cloud Readings Log
+          <? } ?>
+        </p>
+      </div>
+      <span class="readonly-pill">HTML Read-Only</span>
+    </div>
+
+    <div class="panel">
+      <? if (sheetData.hasSheet && sheetData.rows.length > 0) { ?>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <? for (var h = 0; h < sheetData.headers.length; h++) { ?>
+                  <th><?= sheetData.headers[h] ?></th>
+                <? } ?>
+              </tr>
+            </thead>
+            <tbody>
+              <? for (var r = 0; r < sheetData.rows.length; r++) {
+                   var row = sheetData.rows[r];
+              ?>
+                <tr>
+                  <? for (var c = 0; c < row.length; c++) {
+                       var cell = row[c];
+                  ?>
+                    <? if (c === 0) { ?>
+                      <td class="nowrap"><strong><?= cell ?></strong></td>
+                    <? } else if (c === 13 || c === 15) { ?>
+                      <td class="nowrap">
+                        <? if (cell === 'YES') { ?>
+                          <span class="badge badge-warn">YES</span>
+                        <? } else if (cell === 'NO') { ?>
+                          <span class="badge badge-ok">NO</span>
+                        <? } else { ?>
+                          <?= cell ?>
+                        <? } ?>
+                      </td>
+                    <? } else if (c === row.length - 1 && cell && (cell.charAt(0) === '[' || cell.charAt(0) === '{')) { ?>
+                      <td>
+                        <details class="json-details">
+                          <summary>View JSON</summary>
+                          <pre class="json-pre"><?= cell ?></pre>
+                        </details>
+                      </td>
+                    <? } else { ?>
+                      <td><?= cell ?></td>
+                    <? } ?>
+                  <? } ?>
+                </tr>
+              <? } ?>
+            </tbody>
+          </table>
+        </div>
+      <? } else { ?>
+        <div class="empty-state">
+          <h2>No Logged Readings Yet</h2>
+          <p>
+            The WaterGuru Cloud Log sheet has no logged readings yet. Open the Test Page to run
+            <code>syncLatestWaterGuruToSheet()</code> or wait for the next scheduled reading.
+          </p>
+          <a class="btn" href="<?= portalData.testPageUrl ?>" target="_top">Go to Test Page</a>
+        </div>
+      <? } ?>
+    </div>
+  </main>
+</body>
+</html>

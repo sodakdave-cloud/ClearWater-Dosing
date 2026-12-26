@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --primary-hover: #0284c7;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 44px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .interactive-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: clamp(14px, 2.5vw, 20px);
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .seg-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .seg-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .toolbar-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch-band {
+      width: 14px;
+      height: 12px;
+      border-radius: 3px;
+      background: rgba(34, 197, 94, 0.24);
+      border: 1px dashed #16a34a;
+    }
+
+    .legend-swatch-warn {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #dc2626;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px 12px;
+      background: #ffffff;
+      position: relative;
+      min-width: 0;
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chart-target-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .latest-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .pill-ok {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .pill-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .pill-alert {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .pill-muted {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .chart-series-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .series-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .series-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      z-index: 10;
+      min-width: 150px;
+      max-width: 240px;
+      display: none;
+    }
+
+    .tt-date {
+      font-weight: 700;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+
+    .tt-val {
+      font-weight: 700;
+    }
+
+    .tt-flag {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    @media (max-width: 640px) {
+      .chart-card {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+
+  <main class="container">
+    <div class="header">
+      <div>
+        <h1>Pool Health Charts</h1>
+        <p><?= portalData.poolName ?> · Interactive time-series charts rendered directly from the Google Sheet logger</p>
+      </div>
+      <span class="interactive-pill">Interactive SVG + Target Bands</span>
+    </div>
+
+    <div class="panel">
+      <? if (chartsData.hasSheet && chartsData.points && chartsData.points.length > 0) { ?>
+        <div class="toolbar">
+          <div class="toolbar-group" role="group" aria-label="Time range">
+            <span class="toolbar-label">Window</span>
+            <button type="button" class="seg-btn" data-days="30" onclick="setWindowDays(30)">30D</button>
+            <button type="button" class="seg-btn" data-days="90" onclick="setWindowDays(90)">90D</button>
+            <button type="button" class="seg-btn" data-days="180" onclick="setWindowDays(180)">180D</button>
+            <button type="button" class="seg-btn active" data-days="365" onclick="setWindowDays(365)">365D</button>
+            <button type="button" class="seg-btn" data-days="0" onclick="setWindowDays(0)">All</button>
+          </div>
+          <div class="toolbar-group" role="group" aria-label="Free Chlorine target season">
+            <span class="toolbar-label">FC Band</span>
+            <button type="button" class="seg-btn active" data-fc="auto" onclick="setFcMode('auto')">Auto</button>
+            <button type="button" class="seg-btn" data-fc="winter" onclick="setFcMode('winter')">Winter</button>
+            <button type="button" class="seg-btn" data-fc="summer" onclick="setFcMode('summer')">Summer</button>
+          </div>
+          <div class="toolbar-meta" id="pointsSummary"></div>
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item"><span class="legend-swatch-band"></span> Shaded green target band</span>
+          <span class="legend-item"><span class="legend-swatch-warn"></span> Outside target / flagged reading</span>
+          <span>Hover or tap any chart to inspect exact readings.</span>
+        </div>
+
+        <div class="charts-grid" id="chartsGrid"></div>
+      <? } else { ?>
+        <div class="empty-state">
+          <h2>No Logged Readings Yet</h2>
+          <p>
+            No readings were found in the WaterGuru Cloud Log sheet yet. Open the Test Page to run
+            <code>syncLatestWaterGuruToSheet()</code> or wait for the next scheduled reading.
+          </p>
+          <a class="btn" href="<?= portalData.testPageUrl ?>" target="_top">Go to Test Page</a>
+        </div>
+      <? } ?>
+    </div>
+  </main>
+
+  <script>
+    var chartsPayload = <?!= JSON.stringify(chartsData || { hasSheet: false, points: [], targets: {} }) ?>;
+    var allPoints = Array.isArray(chartsPayload.points) ? chartsPayload.points : [];
+    var targets = chartsPayload.targets || {};
+    var selectedDays = 365;
+    var selectedFcMode = 'auto';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setWindowDays(days) {
+      selectedDays = days;
+      var btns = document.querySelectorAll('[data-days]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = Number(btns[i].getAttribute('data-days')) === days ? 'seg-btn active' : 'seg-btn';
+      }
+      renderAllCharts();
+    }
+
+    function setFcMode(mode) {
+      selectedFcMode = mode;
+      var btns = document.querySelectorAll('[data-fc]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = btns[i].getAttribute('data-fc') === mode ? 'seg-btn active' : 'seg-btn';
+      }
+      renderAllCharts();
+    }
+
+    function getFilteredPoints() {
+      if (!selectedDays || selectedDays <= 0) return allPoints;
+      var cutoff = Date.now() - selectedDays * 86400000;
+      var out = allPoints.filter(function (p) {
+        return p.ts >= cutoff;
+      });
+      return out.length > 0 ? out : allPoints;
+    }
+
+    function getActiveFcBand(points) {
+      var winterMin = targets.fcWinterMin !== undefined ? targets.fcWinterMin : 1.0;
+      var winterMax = targets.fcWinterMax !== undefined ? targets.fcWinterMax : 3.0;
+      var summerMin = targets.fcSummerMin !== undefined ? targets.fcSummerMin : 2.5;
+      var summerMax = targets.fcSummerMax !== undefined ? targets.fcSummerMax : 4.5;
+
+      var mode = selectedFcMode;
+      if (mode === 'auto' && points.length > 0) {
+        var last = points[points.length - 1];
+        mode = String(last.season || '').toLowerCase() === 'summer' ? 'summer' : 'winter';
+      }
+      if (mode === 'summer') {
+        return { min: summerMin, max: summerMax, label: 'Summer Target: ' + summerMin + '–' + summerMax + ' ppm' };
+      }
+      return { min: winterMin, max: winterMax, label: 'Winter Target: ' + winterMin + '–' + winterMax + ' ppm' };
+    }
+
+    function formatValue(val, decimals, unit) {
+      if (val === null || val === undefined || !isFinite(val)) return '—';
+      var numStr = decimals === 2
+        ? (val >= 0 && unit === '' ? '+' : '') + val.toFixed(2)
+        : decimals === 1
+          ? val.toFixed(1)
+          : String(Math.round(val));
+      return unit ? numStr + ' ' + unit : numStr;
+    }
+
+    function renderChartCard(cfg, points) {
+      var W = 760;
+      var H = 240;
+      var pad = { top: 16, right: 20, bottom: 30, left: 50 };
+      var plotW = W - pad.left - pad.right;
+      var plotH = H - pad.top - pad.bottom;
+
+      var validValues = [];
+      for (var i = 0; i < points.length; i++) {
+        for (var s = 0; s < cfg.series.length; s++) {
+          var v = points[i][cfg.series[s].key];
+          if (v !== null && v !== undefined && isFinite(v)) {
+            validValues.push(v);
+          }
+        }
+      }
+
+      if (cfg.band) {
+        validValues.push(cfg.band.min, cfg.band.max);
+      }
+      if (cfg.idealBand) {
+        validValues.push(cfg.idealBand.min, cfg.idealBand.max);
+      }
+      if (Array.isArray(cfg.refLines)) {
+        for (var r = 0; r < cfg.refLines.length; r++) {
+          validValues.push(cfg.refLines[r].value);
+        }
+      }
+
+      var rawMin = validValues.length > 0 ? Math.min.apply(null, validValues) : 0;
+      var rawMax = validValues.length > 0 ? Math.max.apply(null, validValues) : 10;
+      if (rawMax === rawMin) {
+        rawMin -= 1;
+        rawMax += 1;
+      }
+      var margin = (rawMax - rawMin) * 0.14;
+      var yMin = cfg.floorZero && rawMin >= 0 ? Math.max(0, rawMin - margin) : rawMin - margin;
+      var yMax = rawMax + margin;
+
+      var xMin = points[0].ts;
+      var xMax = points[points.length - 1].ts;
+      var sameTs = xMax === xMin;
+
+      function xPos(ts, idx) {
+        if (sameTs) return pad.left + plotW / 2;
+        return pad.left + ((ts - xMin) / (xMax - xMin)) * plotW;
+      }
+
+      function yPos(val) {
+        return pad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+      }
+
+      var svgParts = [];
+      svgParts.push(
+        '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeHtml(cfg.title) + '">'
+      );
+
+      var tickCount = 4;
+      for (var t = 0; t <= tickCount; t++) {
+        var frac = t / tickCount;
+        var yVal = yMin + (yMax - yMin) * (1 - frac);
+        var yPx = pad.top + plotH * frac;
+        svgParts.push(
+          '<line x1="' + pad.left + '" y1="' + yPx.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + yPx.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1" />'
+        );
+        var tickLabel = cfg.decimals === 2 ? yVal.toFixed(2) : cfg.decimals === 1 ? yVal.toFixed(1) : String(Math.round(yVal));
+        svgParts.push(
+          '<text x="' + (pad.left - 8) + '" y="' + (yPx + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748b">' + escapeHtml(tickLabel) + '</text>'
+        );
+      }
+
+      if (cfg.band) {
+        var bandTop = yPos(cfg.band.max);
+        var bandBottom = yPos(cfg.band.min);
+        var bandHeight = Math.max(2, bandBottom - bandTop);
+        svgParts.push(
+          '<rect x="' + pad.left + '" y="' + bandTop.toFixed(1) + '" width="' + plotW + '" height="' + bandHeight.toFixed(1) + '" fill="rgba(34, 197, 94, 0.20)" />'
+        );
+        svgParts.push(
+          '<line x1="' + pad.left + '" y1="' + bandTop.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + bandTop.toFixed(1) + '" stroke="#16a34a" stroke-width="1" stroke-dasharray="4 3" opacity="0.7" />'
+        );
+        svgParts.push(
+          '<line x1="' + pad.left + '" y1="' + bandBottom.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + bandBottom.toFixed(1) + '" stroke="#16a34a" stroke-width="1" stroke-dasharray="4 3" opacity="0.7" />'
+        );
+      }
+
+      if (cfg.idealBand) {
+        var iTop = yPos(cfg.idealBand.max);
+        var iBot = yPos(cfg.idealBand.min);
+        svgParts.push(
+          '<rect x="' + pad.left + '" y="' + iTop.toFixed(1) + '" width="' + plotW + '" height="' + Math.max(2, iBot - iTop).toFixed(1) + '" fill="rgba(22, 163, 74, 0.16)" />'
+        );
+      }
+
+      if (Array.isArray(cfg.refLines)) {
+        for (var r = 0; r < cfg.refLines.length; r++) {
+          var rl = cfg.refLines[r];
+          var ry = yPos(rl.value);
+          svgParts.push(
+            '<line x1="' + pad.left + '" y1="' + ry.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + ry.toFixed(1) + '" stroke="' + rl.color + '" stroke-width="1.2" stroke-dasharray="5 4" />'
+          );
+          svgParts.push(
+            '<text x="' + (W - pad.right - 4) + '" y="' + (ry - 4).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="600" fill="' + rl.color + '">' + escapeHtml(rl.label) + '</text>'
+          );
+        }
+      }
+
+      var xTickCount = Math.min(5, points.length);
+      for (var xt = 0; xt < xTickCount; xt++) {
+        var idx = xTickCount === 1 ? 0 : Math.round((xt / (xTickCount - 1)) * (points.length - 1));
+        var xp = xPos(points[idx].ts, idx);
+        svgParts.push(
+          '<text x="' + xp.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#64748b">' + escapeHtml(points[idx].shortDate) + '</text>'
+        );
+      }
+
+      for (var s = 0; s < cfg.series.length; s++) {
+        var ser = cfg.series[s];
+        var pathCmds = [];
+        for (var pIdx = 0; pIdx < points.length; pIdx++) {
+          var val = points[pIdx][ser.key];
+          if (val === null || val === undefined || !isFinite(val)) continue;
+          var px = xPos(points[pIdx].ts, pIdx);
+          var py = yPos(val);
+          pathCmds.push((pathCmds.length === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + py.toFixed(1));
+        }
+        if (pathCmds.length > 0) {
+          svgParts.push(
+            '<path d="' + pathCmds.join(' ') + '" fill="none" stroke="' + ser.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"' + (ser.dashed ? ' stroke-dasharray="5 4"' : '') + ' />'
+          );
+        }
+      }
+
+      var primarySeries = cfg.series[0];
+      for (var pIdx = 0; pIdx < points.length; pIdx++) {
+        var pt = points[pIdx];
+        var pv = pt[primarySeries.key];
+        if (pv === null || pv === undefined || !isFinite(pv)) continue;
+        var cx = xPos(pt.ts, pIdx);
+        var cy = yPos(pv);
+        var outOfBand = cfg.band && (pv < cfg.band.min || pv > cfg.band.max);
+        var ptFill = pt.suspicious || outOfBand ? '#dc2626' : primarySeries.color;
+        var ptRadius = pt.suspicious || outOfBand ? 4 : 3.2;
+        svgParts.push(
+          '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + ptRadius + '" fill="' + ptFill + '" stroke="#ffffff" stroke-width="1.3" />'
+        );
+      }
+
+      svgParts.push(
+        '<line class="crosshair-line" x1="0" y1="' + pad.top + '" x2="0" y2="' + (H - pad.bottom) + '" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 3" style="display:none;" />'
+      );
+      svgParts.push('</svg>');
+
+      var latestVal = null;
+      for (var k = points.length - 1; k >= 0; k--) {
+        if (points[k][primarySeries.key] !== null && isFinite(points[k][primarySeries.key])) {
+          latestVal = points[k][primarySeries.key];
+          break;
+        }
+      }
+      var pillClass = 'pill-muted';
+      var pillText = 'No data';
+      if (latestVal !== null) {
+        pillText = 'Latest: ' + formatValue(latestVal, cfg.decimals, cfg.unit);
+        if (cfg.band) {
+          pillClass = (latestVal >= cfg.band.min && latestVal <= cfg.band.max) ? 'pill-ok' : 'pill-alert';
+        } else {
+          pillClass = 'pill-ok';
+        }
+      }
+
+      var legendHtml = cfg.series.length > 1
+        ? '<div class="chart-series-legend">' +
+            cfg.series.map(function (sItem) {
+              return '<span class="series-chip"><span class="series-dot" style="background:' + sItem.color + ';"></span>' + escapeHtml(sItem.label) + '</span>';
+            }).join('') +
+          '</div>'
+        : '';
+
+      var card = document.createElement('div');
+      card.className = 'chart-card';
+      card.innerHTML =
+        '<div class="chart-head">' +
+          '<div class="chart-title-wrap">' +
+            '<span class="chart-title">' + escapeHtml(cfg.title) + '</span>' +
+            (cfg.targetLabel ? '<span class="chart-target-tag">' + escapeHtml(cfg.targetLabel) + '</span>' : '') +
+          '</div>' +
+          '<span class="latest-pill ' + pillClass + '">' + escapeHtml(pillText) + '</span>' +
+        '</div>' +
+        legendHtml +
+        '<div class="svg-wrap">' +
+          svgParts.join('') +
+          '<div class="chart-tooltip"></div>' +
+        '</div>';
+
+      attachInteractions(card, cfg, points, xMin, xMax, pad, plotW);
+      return card;
+    }
+
+    function attachInteractions(card, cfg, points, xMin, xMax, pad, plotW) {
+      var svg = card.querySelector('.chart-svg');
+      var crosshair = card.querySelector('.crosshair-line');
+      var tooltip = card.querySelector('.chart-tooltip');
+      if (!svg || !crosshair || !tooltip || points.length === 0) return;
+
+      function updateAtClientX(clientX) {
+        var rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        var svgX = ((clientX - rect.left) / rect.width) * 760;
+        var clampedX = Math.max(pad.left, Math.min(760 - pad.right, svgX));
+        var targetTs = xMax === xMin ? xMin : xMin + ((clampedX - pad.left) / plotW) * (xMax - xMin);
+
+        var nearestIdx = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < points.length; i++) {
+          var dist = Math.abs(points[i].ts - targetTs);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nearestIdx = i;
+          }
+        }
+
+        var pt = points[nearestIdx];
+        var snapX = xMax === xMin ? pad.left + plotW / 2 : pad.left + ((pt.ts - xMin) / (xMax - xMin)) * plotW;
+        crosshair.setAttribute('x1', snapX.toFixed(1));
+        crosshair.setAttribute('x2', snapX.toFixed(1));
+        crosshair.style.display = 'block';
+
+        var lines = ['<div class="tt-date">' + escapeHtml(pt.label) + (pt.season ? ' · ' + escapeHtml(pt.season) : '') + '</div>'];
+        for (var s = 0; s < cfg.series.length; s++) {
+          var ser = cfg.series[s];
+          var val = pt[ser.key];
+          lines.push(
+            '<div class="tt-val" style="color:' + (s === 0 ? '#38bdf8' : '#e2e8f0') + ';">' +
+              escapeHtml(ser.label) + ': ' + escapeHtml(formatValue(val, cfg.decimals, cfg.unit)) +
+            '</div>'
+          );
+        }
+        if (pt.suspicious) {
+          lines.push('<div class="tt-flag">Flagged: Suspicious reading</div>');
+        }
+        if (pt.lowFlow) {
+          lines.push('<div class="tt-flag">Alert: Low skimmer flow</div>');
+        }
+
+        tooltip.innerHTML = lines.join('');
+        tooltip.style.display = 'block';
+
+        var pctLeft = (snapX / 760) * rect.width;
+        var leftPx = pctLeft > rect.width * 0.65 ? Math.max(8, pctLeft - 190) : Math.min(rect.width - 170, pctLeft + 12);
+        tooltip.style.left = leftPx.toFixed(0) + 'px';
+        tooltip.style.top = '10px';
+      }
+
+      function hideTooltip() {
+        crosshair.style.display = 'none';
+        tooltip.style.display = 'none';
+      }
+
+      svg.addEventListener('mousemove', function (e) {
+        updateAtClientX(e.clientX);
+      });
+      svg.addEventListener('mouseleave', hideTooltip);
+      svg.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
+      svg.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches[0]) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
+    }
+
+    function renderAllCharts() {
+      var grid = document.getElementById('chartsGrid');
+      var summary = document.getElementById('pointsSummary');
+      if (!grid) return;
+
+      var points = getFilteredPoints();
+      grid.innerHTML = '';
+
+      if (points.length === 0) {
+        if (summary) summary.textContent = '0 readings';
+        return;
+      }
+
+      if (summary) {
+        summary.textContent =
+          points.length + ' reading' + (points.length === 1 ? '' : 's') +
+          ' · Latest: ' + points[points.length - 1].shortDate;
+      }
+
+      var fcBand = getActiveFcBand(points);
+      var chartConfigs = [
+        {
+          title: 'Free Chlorine (ppm)',
+          targetLabel: fcBand.label,
+          band: { min: fcBand.min, max: fcBand.max },
+          decimals: 1,
+          unit: 'ppm',
+          floorZero: true,
+          series: [{ key: 'fc', label: 'Free Chlorine', color: '#0284c7' }],
+        },
+        {
+          title: 'pH Balance',
+          targetLabel: 'Acceptable: ' + (targets.phMin || 7.2) + '–' + (targets.phMax || 7.7) + ' (Ideal 7.5–7.7)',
+          band: { min: targets.phMin || 7.2, max: targets.phMax || 7.7 },
+          idealBand: { min: 7.5, max: targets.phMax || 7.7 },
+          decimals: 2,
+          unit: '',
+          floorZero: false,
+          series: [{ key: 'ph', label: 'pH', color: '#7c3aed' }],
+        },
+        {
+          title: 'Langelier Saturation Index (LSI)',
+          targetLabel: 'Target: -0.30 to +0.30',
+          band: { min: -0.30, max: 0.30 },
+          refLines: [{ value: 0, label: '0.00 Balanced', color: '#0f766e' }],
+          decimals: 2,
+          unit: '',
+          floorZero: false,
+          series: [{ key: 'lsi', label: 'LSI', color: '#0d9488' }],
+        },
+        {
+          title: 'Alkalinity (ppm)',
+          targetLabel: 'Carb Alk Target: ' + (targets.taMin || 70) + '–' + (targets.taMax || 100) + ' ppm',
+          band: { min: targets.taMin || 70, max: targets.taMax || 100 },
+          decimals: 0,
+          unit: 'ppm',
+          floorZero: true,
+          series: [
+            { key: 'carbAlk', label: 'Carbonate Alk', color: '#0284c7' },
+            { key: 'ta', label: 'Raw WaterGuru TA', color: '#94a3b8', dashed: true },
+          ],
+        },
+        {
+          title: 'Calcium Hardness (ppm)',
+          targetLabel: 'Target: ' + (targets.chMin || 240) + '–' + (targets.chMax || 300) + ' ppm',
+          band: { min: targets.chMin || 240, max: targets.chMax || 300 },
+          decimals: 0,
+          unit: 'ppm',
+          floorZero: false,
+          series: [{ key: 'ch', label: 'Calcium Hardness', color: '#d97706' }],
+        },
+        {
+          title: 'Cyanuric Acid / CYA (ppm)',
+          targetLabel: 'Target: ' + (targets.cyaMin || 30) + '–' + (targets.cyaMax || 50) + ' ppm',
+          band: { min: targets.cyaMin || 30, max: targets.cyaMax || 50 },
+          decimals: 0,
+          unit: 'ppm',
+          floorZero: true,
+          series: [{ key: 'cya', label: 'CYA', color: '#16a34a' }],
+        },
+        {
+          title: 'Water Temperature (°F)',
+          targetLabel: 'Cold Guard < 65°F · Summer ≥ 80°F',
+          band: { min: 65, max: 85 },
+          refLines: [
+            { value: 65, label: '65°F Cold Guard', color: '#0284c7' },
+            { value: 80, label: '80°F Summer', color: '#ea580c' },
+          ],
+          decimals: 1,
+          unit: '°F',
+          floorZero: false,
+          series: [{ key: 'tempF', label: 'Water Temp', color: '#ea580c' }],
+        },
+        {
+          title: 'Skimmer Flow',
+          targetLabel: 'Normal > 2',
+          band: { min: 3, max: 10 },
+          refLines: [{ value: 2, label: 'Low Flow Threshold (2)', color: '#dc2626' }],
+          decimals: 1,
+          unit: '',
+          floorZero: true,
+          series: [{ key: 'flow', label: 'Skimmer Flow', color: '#0891b2' }],
+        },
+      ];
+
+      for (var i = 0; i < chartConfigs.length; i++) {
+        grid.appendChild(renderChartCard(chartConfigs[i], points));
+      }
+    }
+
+    if (allPoints.length > 0) {
+      renderAllCharts();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .card { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; overflow:hidden; margin-bottom:18px; min-width:0; }
+    .card-header { background:#0369A1; color:#FFFFFF; padding:16px 20px; }
+    .card-header h1 { margin:0; font-size:18px; }
+    .card-header p { margin:4px 0 0; font-size:12px; opacity:0.9; }
+    .live-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; padding:10px 16px; font-size:12px; color:#334155; }
+    .live-badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .season-pill { display:inline-block; background:#E0F2FE; color:#0369A1; font-weight:700; padding:2px 8px; border-radius:999px; font-size:11px; }
+    .warn-pill { display:inline-block; background:#FEE2E2; color:#991B1B; font-weight:700; padding:2px 8px; border-radius:999px; font-size:11px; }
+    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:600px; border-collapse:collapse; font-size:13px; }
+    th { background:#F8FAFC; text-align:left; padding:12px 14px; border-bottom:2px solid #E2E8F0; color:#334155; }
+    td { padding:12px 14px; border-bottom:1px solid #E2E8F0; vertical-align:top; line-height:1.45; }
+    tr.row-active-season td { background:#F8FAFC; }
+    tr.row-inactive-season { opacity:0.65; }
+    .badge-up { display:inline-block; background:#E0F2FE; color:#0369A1; font-weight:700; padding:2px 8px; border-radius:4px; font-size:11px; }
+    .badge-std { display:inline-block; background:#F1F5F9; color:#475569; font-weight:700; padding:2px 8px; border-radius:4px; font-size:11px; }
+    .live-chip { display:inline-block; margin-top:6px; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700; border:1px solid transparent; }
+    .live-ok { background:#DCFCE7; color:#15803D; border-color:#86EFAC; }
+    .live-warn { background:#FEF3C7; color:#92400E; border-color:#FCD34D; }
+    .live-alert { background:#FEE2E2; color:#991B1B; border-color:#FCA5A5; }
+    .live-muted { background:#F1F5F9; color:#475569; border-color:#CBD5E1; }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+  <main class="container">
+    <div class="card">
+      <div class="card-header">
+        <h1>Upgraded Pool vs. Standard Chlorine-Only Pool</h1>
+        <p>How Jandy JAOPX200 Ozone + UV + 50 ppm Borates Improve Chemistry, Equipment Lifespan &amp; Annual Costs</p>
+      </div>
+      <? if (latestReading && latestReading.hasReading) { ?>
+        <div class="live-banner">
+          <div>
+            <strong>Live WaterGuru Reading:</strong> <?= latestReading.timestamp ?>
+            <? if (latestReading.waterTempF !== null) { ?> · <strong><?= latestReading.waterTempF ?>°F</strong><? } ?>
+            <? if (latestReading.lsi !== null) { ?> · LSI <strong><?= (latestReading.lsi >= 0 ? '+' : '') + latestReading.lsi.toFixed(2) ?></strong><? } ?>
+          </div>
+          <div class="live-badges">
+            <? if (latestReading.season) { ?><span class="season-pill"><?= latestReading.season ?> Season Active</span><? } ?>
+            <? if (latestReading.lowFlowDetected) { ?><span class="warn-pill">Low Flow</span><? } ?>
+            <? if (latestReading.isSuspicious) { ?><span class="warn-pill">Suspicious Reading</span><? } ?>
+          </div>
+        </div>
+      <? } else { ?>
+        <div class="live-banner">
+          <div>No logged WaterGuru readings found yet. Live badges will appear automatically once the first reading is logged.</div>
+        </div>
+      <? } ?>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">Parameter</th>
+              <th style="width:28%;"><span class="badge-up">Your Upgraded Pool</span><br>Ozone + UV + 50 ppm Borates</th>
+              <th style="width:28%;"><span class="badge-std">Standard Pool</span><br>Chlorine-Only, Unbuffered</th>
+              <th style="width:24%;">Why It Matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="cmp-row-fc-winter">
+              <td><strong>Free Chlorine (Winter)</strong></td>
+              <td>
+                <strong>1.0 – 3.0 ppm</strong> (boost at ≤ 1.2 ppm)
+                <div id="cmp-live-fc-winter"></div>
+              </td>
+              <td><strong>4.0 – 6.0 ppm</strong></td>
+              <td>Ozone + UV handles active kill; cuts winter chlorine residual by ~50–65%.</td>
+            </tr>
+            <tr id="cmp-row-fc-summer">
+              <td><strong>Free Chlorine (Summer)</strong></td>
+              <td>
+                <strong>2.5 – 4.5 ppm</strong> (dosed at sunset)
+                <div id="cmp-live-fc-summer"></div>
+              </td>
+              <td><strong>6.0 – 8.0 ppm</strong></td>
+              <td>Lower swimmer irritation, zero chloramine odor, and slower pump seal oxidation.</td>
+            </tr>
+            <tr>
+              <td><strong>pH Target &amp; Acid Trigger</strong></td>
+              <td>
+                <strong>7.5 – 7.7</strong> (dose acid only at 7.8+)
+                <div id="cmp-live-ph"></div>
+              </td>
+              <td><strong>7.4 – 7.6</strong> (frequent acid swings)</td>
+              <td>50 ppm borates act as a pH ceiling buffer, protecting the JXi heater core.</td>
+            </tr>
+            <tr>
+              <td><strong>Total Alkalinity</strong></td>
+              <td>
+                <strong>90 – 115 ppm raw</strong> (70–100 Carb Alk)
+                <div id="cmp-live-ta"></div>
+              </td>
+              <td><strong>70 – 90 ppm</strong></td>
+              <td>Standard TA tests include ~18 ppm borate alkalinity; avoids false acid drawdowns.</td>
+            </tr>
+            <tr>
+              <td><strong>Cyanuric Acid (CYA)</strong></td>
+              <td>
+                <strong>~30 ppm</strong> winter · <strong>40–45 ppm</strong> May+
+                <div id="cmp-live-cya"></div>
+              </td>
+              <td><strong>40 – 60 ppm</strong> (or 80+ with tabs)</td>
+              <td>12.5% liquid chlorine adds zero CYA, preventing chlorine lock.</td>
+            </tr>
+            <tr>
+              <td><strong>Weekly Shock &amp; Additives</strong></td>
+              <td><strong>None needed ($0/yr)</strong></td>
+              <td>Weekly dry shock + phosphate/enzyme upsells (~$345/yr)</td>
+              <td>Ozone/UV oxidizes swimmer waste continuously in the plumbing loop.</td>
+            </tr>
+            <tr>
+              <td><strong>Est. Annual Chemical Cost</strong></td>
+              <td><strong>~$480 / year</strong></td>
+              <td><strong>~$655 – $695+ / year</strong></td>
+              <td>Saves ~$175–$215/year in chemicals while extending heater &amp; plaster life.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    var latestReading = <?!= JSON.stringify(latestReading || { hasReading: false }) ?>;
+
+    function setLiveChip(containerId, text, statusClass) {
+      var el = document.getElementById(containerId);
+      if (!el) return;
+      var span = document.createElement('span');
+      span.className = 'live-chip ' + statusClass;
+      span.textContent = text;
+      el.appendChild(span);
+    }
+
+    if (latestReading && latestReading.hasReading) {
+      var isSummer = String(latestReading.season || '').toLowerCase() === 'summer';
+      var winterRow = document.getElementById('cmp-row-fc-winter');
+      var summerRow = document.getElementById('cmp-row-fc-summer');
+      if (winterRow && summerRow) {
+        winterRow.className = isSummer ? 'row-inactive-season' : 'row-active-season';
+        summerRow.className = isSummer ? 'row-active-season' : 'row-inactive-season';
+      }
+
+      if (latestReading.freeChlorine !== null) {
+        var fc = latestReading.freeChlorine;
+        var fcWinterClass = (fc >= 1.2 && fc <= 3.0) ? 'live-ok' : (fc >= 0.8 && fc <= 3.5 ? 'live-warn' : 'live-alert');
+        var fcSummerClass = (fc >= 2.5 && fc <= 4.5) ? 'live-ok' : (fc >= 1.5 && fc <= 5.5 ? 'live-warn' : 'live-alert');
+        setLiveChip(
+          'cmp-live-fc-winter',
+          'Live: ' + fc + ' ppm' + (isSummer ? ' (inactive season)' : ''),
+          isSummer ? 'live-muted' : fcWinterClass
+        );
+        setLiveChip(
+          'cmp-live-fc-summer',
+          'Live: ' + fc + ' ppm' + (!isSummer ? ' (inactive season)' : ''),
+          !isSummer ? 'live-muted' : fcSummerClass
+        );
+      }
+
+      if (latestReading.ph !== null) {
+        var ph = latestReading.ph;
+        var phClass = (ph >= 7.5 && ph <= 7.7) ? 'live-ok' : (ph >= 7.2 && ph < 7.5 ? 'live-warn' : 'live-alert');
+        setLiveChip('cmp-live-ph', 'Live: ' + ph, phClass);
+      }
+
+      if (latestReading.totalAlkalinity !== null) {
+        var ta = latestReading.totalAlkalinity;
+        var taClass = (ta >= 90 && ta <= 115) ? 'live-ok' : (ta >= 70 && ta <= 135 ? 'live-warn' : 'live-alert');
+        var carbText = latestReading.carbonateAlk !== null ? ' (' + latestReading.carbonateAlk + ' Carb Alk)' : '';
+        setLiveChip('cmp-live-ta', 'Live: ' + ta + ' ppm raw' + carbText, taClass);
+      }
+
+      if (latestReading.cyanuricAcid !== null) {
+        var cya = latestReading.cyanuricAcid;
+        var cyaClass = (cya >= 30 && cya <= 50) ? 'live-ok' : (cya >= 20 && cya <= 65 ? 'live-warn' : 'live-alert');
+        setLiveChip('cmp-live-cya', 'Live: ' + cya + ' ppm', cyaClass);
+      }
+    }
+  </script>
+</body>
+</html>

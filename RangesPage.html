@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .card { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; overflow:hidden; margin-bottom:18px; min-width:0; }
+    .card-header { background:#0369A1; color:#FFFFFF; padding:16px 20px; }
+    .card-header h1 { margin:0; font-size:18px; }
+    .card-header p { margin:4px 0 0; font-size:12px; opacity:0.9; }
+    .live-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; padding:10px 20px; font-size:12px; color:#334155; }
+    .live-banner strong { color:#0F172A; }
+    .live-badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .season-pill { display:inline-block; background:#E0F2FE; color:#0369A1; font-weight:700; padding:2px 8px; border-radius:999px; font-size:11px; }
+    .warn-pill { display:inline-block; background:#FEE2E2; color:#991B1B; font-weight:700; padding:2px 8px; border-radius:999px; font-size:11px; }
+    .card-body { padding:clamp(14px, 2.5vw, 20px); }
+    .param-row { margin-bottom:18px; padding:10px 12px 14px; border:1px solid transparent; border-bottom:1px solid #E2E8F0; border-radius:8px; }
+    .param-row:last-of-type { border-bottom-color:transparent; margin-bottom:0; }
+    .param-row.season-active { background:#F8FAFC; border-color:#BAE6FD; }
+    .param-row.season-inactive { opacity:0.62; }
+    .param-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-bottom:8px; }
+    .param-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .param-target { color:#0369A1; font-size:13px; }
+    .live-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; border:1px solid transparent; }
+    .live-ok { background:#DCFCE7; color:#15803D; border-color:#86EFAC; }
+    .live-warn { background:#FEF3C7; color:#92400E; border-color:#FCD34D; }
+    .live-alert { background:#FEE2E2; color:#991B1B; border-color:#FCA5A5; }
+    .live-muted { background:#F1F5F9; color:#475569; border-color:#CBD5E1; }
+    .bar-wrap { position:relative; padding:10px 0 6px; }
+    .bar-track { display:flex; height:14px; border-radius:7px; overflow:hidden; background:#E2E8F0; }
+    .seg-red { background:#FCA5A5; }
+    .seg-amber { background:#FDE68A; }
+    .seg-green { background:#4ADE80; }
+    .live-marker { position:absolute; top:2px; transform:translateX(-50%); pointer-events:none; display:flex; flex-direction:column; align-items:center; z-index:2; }
+    .live-pin { width:4px; height:22px; border-radius:2px; background:#0F172A; box-shadow:0 0 0 2px #FFFFFF; }
+    .live-dot { width:10px; height:10px; border-radius:50%; background:#0F172A; border:2px solid #FFFFFF; margin-top:-16px; box-shadow:0 1px 3px rgba(15,23,42,0.35); }
+    .param-note { font-size:12px; color:#475569; margin-top:6px; line-height:1.45; }
+    .rules-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 260px),1fr)); gap:12px; margin-top:16px; }
+    .rule-box { background:#F0F9FF; border:1px solid #BAE6FD; border-radius:8px; padding:12px; font-size:12px; color:#075985; line-height:1.5; }
+
+    @media (max-width: 640px) {
+      .live-banner {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+  <main class="container">
+    <div class="card">
+      <div class="card-header">
+        <h1>Target &amp; Acceptable Chemistry Ranges</h1>
+        <p><?= portalData.poolName ?> · <?= portalData.volumeGallons ?> gal · Uniform Depth · Spring 2026 Plaster · Jandy JAOPX200 Ozone + UV · 50 ppm Borates</p>
+      </div>
+      <? if (latestReading && latestReading.hasReading) { ?>
+        <div class="live-banner">
+          <div>
+            <strong>Live WaterGuru Overlay:</strong> <?= latestReading.timestamp ?>
+            <? if (latestReading.waterTempF !== null) { ?> · <strong><?= latestReading.waterTempF ?>°F</strong><? } ?>
+          </div>
+          <div class="live-badges">
+            <? if (latestReading.season) { ?><span class="season-pill"><?= latestReading.season ?> Season Active</span><? } ?>
+            <? if (latestReading.lowFlowDetected) { ?><span class="warn-pill">Low Flow</span><? } ?>
+            <? if (latestReading.isSuspicious) { ?><span class="warn-pill">Suspicious Reading</span><? } ?>
+          </div>
+        </div>
+      <? } else { ?>
+        <div class="live-banner">
+          <div>No logged WaterGuru readings found yet. Target bands will highlight automatically once the first reading is logged.</div>
+        </div>
+      <? } ?>
+      <div class="card-body">
+        <div class="param-row" id="row-fc-winter">
+          <div class="param-top">
+            <span>Free Chlorine — Winter / Cool (&lt; 65°F)</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-fc-winter" style="display:none;"></span>
+              <span class="param-target">Ideal: 1.2 – 3.0 ppm (Target: 1.0 – 3.0 ppm)</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:15%"></div><div class="seg-amber" style="width:10%"></div><div class="seg-green" style="width:45%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-red" style="width:15%"></div></div>
+            <div class="live-marker" id="marker-fc-winter" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">Hold between 1.2 and 3.0 ppm. Top off to 2.5–3.0 ppm using 12.5% Hasachlor liquid chlorine (13 fl oz per 1.0 ppm) only when FC dips to ≤ 1.2 ppm.</div>
+        </div>
+
+        <div class="param-row" id="row-fc-summer">
+          <div class="param-top">
+            <span>Free Chlorine — Summer Peak Heat (≥ 80°F)</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-fc-summer" style="display:none;"></span>
+              <span class="param-target">Ideal: 2.5 – 4.5 ppm</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:20%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-green" style="width:40%"></div><div class="seg-amber" style="width:10%"></div><div class="seg-red" style="width:15%"></div></div>
+            <div class="live-marker" id="marker-fc-summer" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">Dose after sunset to prevent UV burn-off. Top off to 4.5 ppm when FC dips to ≤ 2.5 ppm.</div>
+        </div>
+
+        <div class="param-row" id="row-ph">
+          <div class="param-top">
+            <span>pH Balance</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-ph" style="display:none;"></span>
+              <span class="param-target">Ideal: 7.5 – 7.7 (Acceptable: 7.2 – 7.7)</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:15%"></div><div class="seg-amber" style="width:20%"></div><div class="seg-green" style="width:35%"></div><div class="seg-red" style="width:30%"></div></div>
+            <div class="live-marker" id="marker-ph" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">50 ppm borate buffer locks pH steady. Only add pre-diluted 31.45% muriatic acid when pH reaches 7.8+ (~24 fl oz drops 7.9 → 7.5).</div>
+        </div>
+
+        <div class="param-row" id="row-ta">
+          <div class="param-top">
+            <span>Total Alkalinity (Raw WaterGuru Reading)</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-ta" style="display:none;"></span>
+              <span class="param-target">Raw Target: 90 – 115 ppm (Carb Alk: 70 – 100 ppm)</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:15%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-green" style="width:40%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-red" style="width:15%"></div></div>
+            <div class="live-marker" id="marker-ta" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">Subtract ~18 ppm borate alkalinity from raw WaterGuru TA to get true Carbonate Alkalinity. Only run an acid drawdown if Carb Alk &gt; 110 ppm AND pH ≥ 7.8.</div>
+        </div>
+
+        <div class="param-row" id="row-ch">
+          <div class="param-top">
+            <span>Calcium Hardness (CH)</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-ch" style="display:none;"></span>
+              <span class="param-target">Ideal: 240 – 300 ppm</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:20%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-green" style="width:35%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-red" style="width:15%"></div></div>
+            <div class="live-marker" id="marker-ch" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">Protects Spring 2026 plaster. Below 65°F, optical CH dips (≥ 180 ppm) are paused automatically unless normal-pH LSI drops below -0.45.</div>
+        </div>
+
+        <div class="param-row" id="row-cya">
+          <div class="param-top">
+            <span>Cyanuric Acid (CYA)</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-cya" style="display:none;"></span>
+              <span class="param-target">Winter: ~30 ppm · Summer (May+): 40 – 45 ppm</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:15%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-green" style="width:40%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-red" style="width:15%"></div></div>
+            <div class="live-marker" id="marker-cya" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">Paused automatically below 65°F due to cold optical pad drift until water holds &gt; 65°F for 3 consecutive days. Resume watching in May.</div>
+        </div>
+
+        <div class="param-row" id="row-lsi">
+          <div class="param-top">
+            <span>Langelier Saturation Index (LSI) &amp; Borates</span>
+            <div class="param-meta">
+              <span class="live-pill" id="badge-lsi" style="display:none;"></span>
+              <span class="param-target">LSI: -0.30 to +0.30 · Borates: 50 ppm</span>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="seg-red" style="width:20%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-green" style="width:30%"></div><div class="seg-amber" style="width:15%"></div><div class="seg-red" style="width:20%"></div></div>
+            <div class="live-marker" id="marker-lsi" style="display:none;"><div class="live-pin"></div><div class="live-dot"></div></div>
+          </div>
+          <div class="param-note">50 ppm borates do not evaporate; only top off (~1.7 cups granular boric acid per 1 ppm needed) after draining or heavy splash-out.</div>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-box"><strong>5-Gallon Bucket Pre-Dilution:</strong> Always fill a 5-gallon bucket with pool water first, add measured chemical to water, and pour slowly around the perimeter in front of active wall return jets with the pump on high.</div>
+          <div class="rule-box"><strong>30-Minute Separation &amp; Test Sync:</strong> Rinse bucket thoroughly and wait 30 minutes between acid and chlorine. Sync daily WaterGuru test (4:00 PM) inside afternoon Clean Mode (3:30–4:30 PM).</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    var latestReading = <?!= JSON.stringify(latestReading || { hasReading: false }) ?>;
+
+    function piecewisePercent(val, stops) {
+      if (val <= stops[0][0]) return Math.max(2, stops[0][1]);
+      var last = stops[stops.length - 1];
+      if (val >= last[0]) return Math.min(98, last[1]);
+      for (var i = 0; i < stops.length - 1; i++) {
+        var v0 = stops[i][0], p0 = stops[i][1];
+        var v1 = stops[i + 1][0], p1 = stops[i + 1][1];
+        if (val >= v0 && val <= v1) {
+          var pct = p0 + ((val - v0) / (v1 - v0)) * (p1 - p0);
+          return Math.max(2, Math.min(98, pct));
+        }
+      }
+      return 50;
+    }
+
+    function applyMarker(markerId, badgeId, value, label, statusClass, stops) {
+      if (value === null || value === undefined || !isFinite(value)) return;
+      var marker = document.getElementById(markerId);
+      var badge = document.getElementById(badgeId);
+      if (marker) {
+        marker.style.left = piecewisePercent(value, stops).toFixed(1) + '%';
+        marker.style.display = 'flex';
+      }
+      if (badge) {
+        badge.textContent = label;
+        badge.className = 'live-pill ' + statusClass;
+        badge.style.display = 'inline-block';
+      }
+    }
+
+    if (latestReading && latestReading.hasReading) {
+      var isSummer = String(latestReading.season || '').toLowerCase() === 'summer';
+      var winterRow = document.getElementById('row-fc-winter');
+      var summerRow = document.getElementById('row-fc-summer');
+      if (winterRow && summerRow) {
+        winterRow.className = 'param-row ' + (isSummer ? 'season-inactive' : 'season-active');
+        summerRow.className = 'param-row ' + (isSummer ? 'season-active' : 'season-inactive');
+      }
+
+      if (latestReading.freeChlorine !== null) {
+        var fc = latestReading.freeChlorine;
+        var fcWinterStatus = (fc >= 1.2 && fc <= 3.0) ? 'live-ok' : (fc >= 0.8 && fc <= 3.5 ? 'live-warn' : 'live-alert');
+        var fcSummerStatus = (fc >= 2.5 && fc <= 4.5) ? 'live-ok' : (fc >= 1.5 && fc <= 5.5 ? 'live-warn' : 'live-alert');
+        applyMarker(
+          'marker-fc-winter',
+          'badge-fc-winter',
+          fc,
+          'Live: ' + fc + ' ppm' + (isSummer ? ' (Winter target)' : ''),
+          isSummer ? 'live-muted' : fcWinterStatus,
+          [[0, 0], [0.8, 15], [1.2, 25], [3.0, 70], [4.0, 85], [5.5, 100]]
+        );
+        applyMarker(
+          'marker-fc-summer',
+          'badge-fc-summer',
+          fc,
+          'Live: ' + fc + ' ppm' + (!isSummer ? ' (Summer target)' : ''),
+          !isSummer ? 'live-muted' : fcSummerStatus,
+          [[0, 0], [1.5, 20], [2.5, 35], [4.5, 75], [5.5, 85], [7.5, 100]]
+        );
+      }
+
+      if (latestReading.ph !== null) {
+        var ph = latestReading.ph;
+        var phStatus = (ph >= 7.5 && ph <= 7.7) ? 'live-ok' : (ph >= 7.2 && ph < 7.5 ? 'live-warn' : 'live-alert');
+        applyMarker(
+          'marker-ph',
+          'badge-ph',
+          ph,
+          'Live: ' + ph,
+          phStatus,
+          [[6.8, 0], [7.2, 15], [7.5, 35], [7.7, 70], [8.2, 100]]
+        );
+      }
+
+      if (latestReading.totalAlkalinity !== null) {
+        var ta = latestReading.totalAlkalinity;
+        var taStatus = (ta >= 90 && ta <= 115) ? 'live-ok' : (ta >= 70 && ta <= 135 ? 'live-warn' : 'live-alert');
+        var carbSuffix = latestReading.carbonateAlk !== null ? ' (Carb ' + latestReading.carbonateAlk + ')' : '';
+        applyMarker(
+          'marker-ta',
+          'badge-ta',
+          ta,
+          'Live: ' + ta + ' ppm' + carbSuffix,
+          taStatus,
+          [[40, 0], [70, 15], [90, 30], [115, 70], [135, 85], [170, 100]]
+        );
+      }
+
+      if (latestReading.calciumHardness !== null) {
+        var ch = latestReading.calciumHardness;
+        var chStatus = (ch >= 240 && ch <= 300) ? 'live-ok' : (ch >= 180 && ch <= 360 ? 'live-warn' : 'live-alert');
+        applyMarker(
+          'marker-ch',
+          'badge-ch',
+          ch,
+          'Live: ' + ch + ' ppm',
+          chStatus,
+          [[120, 0], [180, 20], [240, 35], [300, 70], [360, 85], [450, 100]]
+        );
+      }
+
+      if (latestReading.cyanuricAcid !== null) {
+        var cya = latestReading.cyanuricAcid;
+        var cyaStatus = (cya >= 30 && cya <= 50) ? 'live-ok' : (cya >= 20 && cya <= 65 ? 'live-warn' : 'live-alert');
+        applyMarker(
+          'marker-cya',
+          'badge-cya',
+          cya,
+          'Live: ' + cya + ' ppm',
+          cyaStatus,
+          [[0, 0], [20, 15], [30, 30], [50, 70], [65, 85], [100, 100]]
+        );
+      }
+
+      if (latestReading.lsi !== null) {
+        var lsi = latestReading.lsi;
+        var lsiText = (lsi >= 0 ? '+' : '') + lsi.toFixed(2);
+        var lsiStatus = (lsi >= -0.3 && lsi <= 0.3) ? 'live-ok' : (lsi >= -0.45 && lsi <= 0.5 ? 'live-warn' : 'live-alert');
+        applyMarker(
+          'marker-lsi',
+          'badge-lsi',
+          lsi,
+          'Live LSI: ' + lsiText,
+          lsiStatus,
+          [[-0.8, 0], [-0.45, 20], [-0.3, 35], [0.3, 65], [0.5, 80], [0.9, 100]]
+        );
+      }
+    }
+  </script>
+</body>
+</html>

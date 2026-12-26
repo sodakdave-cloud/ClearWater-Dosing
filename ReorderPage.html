@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --primary-hover: #0284c7;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: clamp(14px, 2.5vw, 20px);
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .links-grid.editing {
+      grid-template-columns: 1fr;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .reorder-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .reorder-info {
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .reorder-category {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .reorder-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .reorder-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      color: #ffffff;
+      background: var(--primary);
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .reorder-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .edit-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .edit-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .edit-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.15);
+    }
+
+    .edit-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .move-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sm:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .empty-msg {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+
+  <main class="container">
+    <div class="header">
+      <div>
+        <h1>Quick Reorder Links</h1>
+        <p><?= portalData.poolName ?> · Direct links to pool chemicals and WaterGuru cassettes</p>
+      </div>
+      <button type="button" id="toggleEditBtn" class="header-btn" onclick="enterEditMode()">Edit Links</button>
+    </div>
+
+    <div class="panel">
+      <div id="statusBanner" class="status-banner" role="status"></div>
+      <div id="linksContainer" class="links-grid"></div>
+    </div>
+  </main>
+
+  <script>
+    var savedLinks = <?!= JSON.stringify(reorderLinks) ?>;
+    var draftLinks = [];
+    var isEditing = false;
+    var isSaving = false;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showStatus(message, isError) {
+      var banner = document.getElementById('statusBanner');
+      banner.textContent = message;
+      banner.className = 'status-banner show ' + (isError ? 'status-err' : 'status-ok');
+    }
+
+    function clearStatus() {
+      var banner = document.getElementById('statusBanner');
+      banner.textContent = '';
+      banner.className = 'status-banner';
+    }
+
+    function cloneLinks(list) {
+      return list.map(function (item) {
+        return {
+          category: item.category || '',
+          label: item.label || '',
+          url: item.url || '',
+        };
+      });
+    }
+
+    function enterEditMode() {
+      clearStatus();
+      draftLinks = cloneLinks(savedLinks);
+      isEditing = true;
+      render();
+    }
+
+    function cancelEditMode() {
+      clearStatus();
+      isEditing = false;
+      render();
+    }
+
+    function syncDraftFromInputs() {
+      var cards = document.querySelectorAll('.edit-card');
+      for (var i = 0; i < cards.length; i++) {
+        var idx = Number(cards[i].getAttribute('data-index'));
+        if (draftLinks[idx]) {
+          draftLinks[idx].category = cards[i].querySelector('.input-category').value;
+          draftLinks[idx].label = cards[i].querySelector('.input-label').value;
+          draftLinks[idx].url = cards[i].querySelector('.input-url').value;
+        }
+      }
+    }
+
+    function addDraftLink() {
+      syncDraftFromInputs();
+      draftLinks.push({ category: '', label: '', url: '' });
+      render();
+    }
+
+    function removeDraftLink(index) {
+      syncDraftFromInputs();
+      draftLinks.splice(index, 1);
+      render();
+    }
+
+    function moveDraftLink(index, delta) {
+      syncDraftFromInputs();
+      var target = index + delta;
+      if (target < 0 || target >= draftLinks.length) return;
+      var temp = draftLinks[index];
+      draftLinks[index] = draftLinks[target];
+      draftLinks[target] = temp;
+      render();
+    }
+
+    function saveDraftLinks() {
+      if (isSaving) return;
+      syncDraftFromInputs();
+
+      for (var i = 0; i < draftLinks.length; i++) {
+        var label = String(draftLinks[i].label || '').trim();
+        var url = String(draftLinks[i].url || '').trim();
+        if (!label) {
+          showStatus('Item ' + (i + 1) + ' needs a product name.', true);
+          return;
+        }
+        if (!/^https:\/\/\S+$/i.test(url)) {
+          showStatus('Item ' + (i + 1) + ' needs a valid https:// URL.', true);
+          return;
+        }
+      }
+
+      isSaving = true;
+      render();
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          isSaving = false;
+          savedLinks = res && Array.isArray(res.links) ? res.links : cloneLinks(draftLinks);
+          isEditing = false;
+          render();
+          showStatus('Reorder links saved.', false);
+        })
+        .withFailureHandler(function (err) {
+          isSaving = false;
+          render();
+          showStatus(err && err.message ? err.message : 'Unable to save links.', true);
+        })
+        .saveQuickReorderLinks(draftLinks);
+    }
+
+    function resetLinksToDefaults() {
+      if (isSaving) return;
+      isSaving = true;
+      render();
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          isSaving = false;
+          savedLinks = res && Array.isArray(res.links) ? res.links : [];
+          draftLinks = cloneLinks(savedLinks);
+          isEditing = false;
+          render();
+          showStatus('Reorder links reset to defaults.', false);
+        })
+        .withFailureHandler(function (err) {
+          isSaving = false;
+          render();
+          showStatus(err && err.message ? err.message : 'Unable to reset links.', true);
+        })
+        .resetQuickReorderLinks();
+    }
+
+    function render() {
+      var container = document.getElementById('linksContainer');
+      var toggleBtn = document.getElementById('toggleEditBtn');
+
+      if (!isEditing) {
+        container.className = 'links-grid';
+        toggleBtn.style.display = 'inline-block';
+        if (savedLinks.length === 0) {
+          container.innerHTML =
+            '<p class="empty-msg">No reorder links configured. Click <strong>Edit Links</strong> to add one.</p>';
+          return;
+        }
+
+        container.innerHTML = savedLinks
+          .map(function (item) {
+            return (
+              '<div class="reorder-card">' +
+                '<div class="reorder-info">' +
+                  '<div class="reorder-category">' + escapeHtml(item.category) + '</div>' +
+                  '<div class="reorder-label">' + escapeHtml(item.label) + '</div>' +
+                '</div>' +
+                '<a class="reorder-btn" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+                  'Reorder ' +
+                  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>' +
+                '</a>' +
+              '</div>'
+            );
+          })
+          .join('');
+        return;
+      }
+
+      container.className = 'links-grid editing';
+      toggleBtn.style.display = 'none';
+      var cardsHtml = draftLinks
+        .map(function (item, idx) {
+          return (
+            '<div class="edit-card" data-index="' + idx + '">' +
+              '<div class="edit-row">' +
+                '<div class="field-group">' +
+                  '<label>Category</label>' +
+                  '<input type="text" class="field-input input-category" value="' + escapeHtml(item.category) + '" placeholder="e.g., Chlorine" ' + (isSaving ? 'disabled' : '') + '>' +
+                '</div>' +
+                '<div class="field-group">' +
+                  '<label>Product Name</label>' +
+                  '<input type="text" class="field-input input-label" value="' + escapeHtml(item.label) + '" placeholder="Product name" ' + (isSaving ? 'disabled' : '') + '>' +
+                '</div>' +
+              '</div>' +
+              '<div class="field-group">' +
+                '<label>Product URL</label>' +
+                '<input type="url" class="field-input input-url" value="' + escapeHtml(item.url) + '" placeholder="https://..." ' + (isSaving ? 'disabled' : '') + '>' +
+              '</div>' +
+              '<div class="edit-card-actions">' +
+                '<div class="move-btns">' +
+                  '<button type="button" class="btn-sm" onclick="moveDraftLink(' + idx + ', -1)" ' + (idx === 0 || isSaving ? 'disabled' : '') + '>Move Up</button>' +
+                  '<button type="button" class="btn-sm" onclick="moveDraftLink(' + idx + ', 1)" ' + (idx === draftLinks.length - 1 || isSaving ? 'disabled' : '') + '>Move Down</button>' +
+                '</div>' +
+                '<button type="button" class="btn-sm btn-danger" onclick="removeDraftLink(' + idx + ')" ' + (isSaving ? 'disabled' : '') + '>Remove</button>' +
+              '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      var toolbarHtml =
+        '<div class="editor-toolbar">' +
+          '<div class="toolbar-group">' +
+            '<button type="button" class="btn-secondary" onclick="addDraftLink()" ' + (isSaving ? 'disabled' : '') + '>+ Add Link</button>' +
+            '<button type="button" class="btn-secondary" onclick="resetLinksToDefaults()" ' + (isSaving ? 'disabled' : '') + '>Reset Defaults</button>' +
+          '</div>' +
+          '<div class="toolbar-group">' +
+            '<button type="button" class="btn-secondary" onclick="cancelEditMode()" ' + (isSaving ? 'disabled' : '') + '>Cancel</button>' +
+            '<button type="button" class="btn-primary" onclick="saveDraftLinks()" ' + (isSaving ? 'disabled' : '') + '>' + (isSaving ? 'Saving...' : 'Save Changes') + '</button>' +
+          '</div>' +
+        '</div>';
+
+      container.innerHTML = (cardsHtml || '<p class="empty-msg">No links in list. Click <strong>+ Add Link</strong> to add one.</p>') + toolbarHtml;
+    }
+
+    render();
+  </script>
+</body>
+</html>

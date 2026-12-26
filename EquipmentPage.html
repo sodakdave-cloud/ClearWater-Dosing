@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .card { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; overflow:hidden; margin-bottom:18px; min-width:0; }
+    .card-header { background:#0369A1; color:#FFFFFF; padding:16px 20px; }
+    .card-header h1 { margin:0; font-size:18px; }
+    .card-header p { margin:4px 0 0; font-size:12px; opacity:0.9; }
+    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:620px; border-collapse:collapse; font-size:13px; }
+    th { background:#F8FAFC; text-align:left; padding:10px 14px; border-bottom:2px solid #E2E8F0; color:#334155; }
+    td { padding:10px 14px; border-bottom:1px solid #E2E8F0; vertical-align:top; line-height:1.45; }
+    .active-pill { display:inline-block; background:#DCFCE7; color:#15803D; font-weight:700; padding:1px 6px; border-radius:4px; font-size:11px; }
+    .season-list { padding:16px 20px; margin:0; list-style:none; }
+    .season-list li { margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #E2E8F0; font-size:13px; line-height:1.5; }
+    .season-list li:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+  <main class="container">
+    <div class="card">
+      <div class="card-header">
+        <h1>Installed Equipment &amp; Replacement Parts Roster (v5)</h1>
+        <p><?= portalData.poolName ?> · <?= portalData.volumeGallons ?> gal · Spring 2026 Plaster · Replacement WaterGuru SENSE S2 Active</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Brand &amp; Model</th>
+              <th>Serial / Specs</th>
+              <th>Exact Replacement Parts</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Smart Water Monitor</strong></td>
+              <td><strong>WaterGuru SENSE S2</strong> <span class="active-pill">ACTIVE</span></td>
+              <td>Replacement unit installed Dec 2026 · Skimmer-mounted</td>
+              <td><strong>WaterGuru C5+ Cassettes</strong> (3-Pack) + 4× C alkaline batteries</td>
+            </tr>
+            <tr>
+              <td><strong>Cartridge Filter</strong></td>
+              <td><strong>Jandy CL460</strong></td>
+              <td>SN: CHEI01030040250528 · 460 sq. ft. · 150 GPM max · 50 psi max</td>
+              <td><strong>4× Jandy R0554600</strong> filter cartridges</td>
+            </tr>
+            <tr>
+              <td><strong>Ozone + UV AOP</strong></td>
+              <td><strong>Jandy JAOPX200</strong></td>
+              <td>SN: BTWN09010230260007 · 215 mg/hr ozone</td>
+              <td><strong>2× Jandy Kit R0991800</strong> UV-C lamps + 1-way ozone check valve</td>
+            </tr>
+            <tr>
+              <td><strong>Gas Pool/Spa Heater</strong></td>
+              <td><strong>Jandy JXiQ400NK</strong></td>
+              <td>SN: ATEC02051425251251 · 400,000 BTU natural gas</td>
+              <td>Jandy JXi igniter / thermal regulator (as needed)</td>
+            </tr>
+            <tr>
+              <td><strong>Variable-Speed Pump</strong></td>
+              <td><strong>Hayward SP3220Z1ECM3</strong></td>
+              <td>2.70 THP Century M48AB29A04 ECM motor</td>
+              <td>Hayward TriStar wet-end shaft seal &amp; housing O-ring kit</td>
+            </tr>
+            <tr>
+              <td><strong>Valve Actuators</strong></td>
+              <td><strong>2× Jandy JVA2444</strong></td>
+              <td>24 VAC · 0.75 A (pool/spa suction &amp; spillover diverters)</td>
+              <td>Actuator micro-switches &amp; diverter valve O-rings</td>
+            </tr>
+            <tr>
+              <td><strong>Automation &amp; Wi-Fi</strong></td>
+              <td><strong>Jandy AquaLink RS</strong></td>
+              <td>Power Center Model 6612F (SN: B25RSAMG0549) + iAquaLink 3.0 (iQ30)</td>
+              <td><strong>1× 9V lithium backup battery</strong> (inside Power Center)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h1>Seasonal Maintenance Calendar &amp; Protection Rules</h1>
+      </div>
+      <ul class="season-list">
+        <li><strong>Spring (March / April):</strong> Tear down and hose off all 4 <strong>Jandy R0554600</strong> filter cartridges; wipe mineral film off the <strong>JAOPX200</strong> UV quartz sleeve; replace both <strong>Kit R0991800</strong> UV-C lamps every 12–18 months; swap the one-way ozone check valve annually.</li>
+        <li><strong>Late Spring (May):</strong> Resume watching CYA once water warms past 65°F–70°F; add 1.5–2 quarts liquid stabilizer (or ~1.1–1.6 lbs granular CYA) to bump CYA from ~30 ppm up to 40–45 ppm. Verify borates with test strips and top off (~1.7 cups boric acid per 1 ppm needed) only if diluted.</li>
+        <li><strong>Summer (June – August):</strong> Keep afternoon <strong>Clean Mode</strong> running 3:30 PM – 4:30 PM to cover the 4:00 PM WaterGuru test; run spa-to-pool spillover only during Clean Mode to prevent rapid pH climb.</li>
+        <li><strong>Fall (October):</strong> Wipe the UV quartz sleeve after peak summer evaporation, hose off filter cartridges, and test-fire the <strong>Jandy JXiQ400NK</strong> heater.</li>
+        <li><strong>Winter (November – February):</strong> Replace the <strong>9V lithium backup battery</strong> inside the AquaLink RS (6612F) Power Center annually and inspect pump seals for cold-night drips.</li>
+        <li><strong>Mandatory Hardware Rules:</strong> Turn off the JXiQ400NK heater 10–15 minutes before stopping high-speed pump circulation; pre-dilute every chemical separately in a 5-gallon bucket of pool water first; wait 30 minutes between acid and chlorine additions.</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

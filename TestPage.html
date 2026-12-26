@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0369a1;
+      --primary-hover: #0284c7;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --run-bg: #e0f2fe;
+      --run-text: #075985;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: clamp(14px, 2.5vw, 20px);
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .lock-panel {
+      gap: 14px;
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lock-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .lock-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .lock-input {
+      flex: 1 1 220px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .lock-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.15);
+    }
+
+    .lock-btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .lock-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .lock-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .lock-error {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lock-error.show {
+      display: block;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .mode-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .mode-on {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .mode-off {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .mode-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mode-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mode-btn-enable {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .mode-btn-enable:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .mode-btn-disable {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .mode-btn-disable:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .mode-btn-lock {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .mode-btn-lock:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .test-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .test-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--primary);
+      border: 1px solid #075985;
+      border-bottom: 3px solid #075985;
+      border-radius: 7px;
+      padding: 9px 10px;
+      cursor: pointer;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      transition: background-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .test-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .test-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .test-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .test-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .output-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .status-running {
+      background: var(--run-bg);
+      color: var(--run-text);
+    }
+
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+
+  <div class="container">
+    <div class="header">
+      <h1>Test &amp; Diagnostics Runner</h1>
+      <p><?= poolName ?> · Owner-restricted diagnostics</p>
+    </div>
+
+    <div id="lockPanel" class="panel lock-panel">
+      <h2 class="lock-title">Owner Access Required</h2>
+      <? if (passcodeConfigured) { ?>
+        <p class="lock-note">Enter your Test Page passcode to view and run diagnostic functions.</p>
+        <form class="lock-form" onsubmit="handleUnlockSubmit(event)">
+          <input
+            type="password"
+            id="passcodeInput"
+            class="lock-input"
+            placeholder="Enter Test Page passcode"
+            autocomplete="current-password"
+            required
+          >
+          <button type="submit" id="unlockBtn" class="lock-btn">Unlock Test Page</button>
+        </form>
+        <div id="lockError" class="lock-error" role="alert"></div>
+      <? } else { ?>
+        <p class="lock-note">
+          The Test Page is locked because no passcode has been set yet. Run
+          <code>setTestPagePasscode("your-passcode")</code> once in the Apps Script editor, then reload this page.
+        </p>
+      <? } ?>
+    </div>
+
+    <div id="runnerPanel" class="panel" style="display:none;">
+      <div class="mode-bar">
+        <div class="mode-info">
+          <span id="testModeBadge" class="mode-badge <?= testMode ? 'mode-on' : 'mode-off' ?>">
+            Test Mode: <?= testMode ? 'ON' : 'OFF' ?>
+          </span>
+          <span id="testModeDesc" class="mode-desc">
+            <?= testMode ? 'Emails and SMS route to test recipients only.' : 'Emails and SMS route to live recipients.' ?>
+          </span>
+        </div>
+        <div class="mode-actions">
+          <button
+            type="button"
+            id="enableTestModeBtn"
+            class="mode-btn mode-btn-enable"
+            onclick="runTest('enableTestMode')"
+            <?= testMode ? 'disabled' : '' ?>
+          >
+            Enable Test Mode
+          </button>
+          <button
+            type="button"
+            id="disableTestModeBtn"
+            class="mode-btn mode-btn-disable"
+            onclick="runTest('disableTestMode')"
+            <?= testMode ? '' : 'disabled' ?>
+          >
+            Disable Test Mode
+          </button>
+          <button
+            type="button"
+            class="mode-btn mode-btn-lock"
+            onclick="lockTestPage()"
+          >
+            Lock
+          </button>
+        </div>
+      </div>
+
+      <div class="output-box">
+        <div class="output-header">
+          <strong id="outputTitle" style="font-size:13px;">Ready to run a test function</strong>
+          <span id="statusPill" class="status-pill">Idle</span>
+        </div>
+        <pre id="outputLog">Select any test button below to execute it on the server and view the result.</pre>
+      </div>
+
+      <div>
+        <h2 class="section-title">WaterGuru Cloud &amp; Email Tests</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testWaterGuruCloud')">testWaterGuruCloud()</button>
+            <p class="test-desc">Dry-run WaterGuru Cloud fetch and send test dosing report email.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testSuspiciousReadingEmail')">testSuspiciousReadingEmail()</button>
+            <p class="test-desc">Send a sample [SUSPICIOUS DATA] HTML report to the test email.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('syncLatestWaterGuruAndSendEmail')">syncLatestWaterGuruAndSendEmail()</button>
+            <p class="test-desc">Sync latest reading to sheet, save HTML report, and send dosing email.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('resetLastValidReading')">resetLastValidReading()</button>
+            <p class="test-desc">Clear the saved last valid reading baseline in Script Properties.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Spreadsheet &amp; Chart Tests</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testWaterGuruSheetAndEmail')">testWaterGuruSheetAndEmail()</button>
+            <p class="test-desc">Sync latest reading to logger sheet, refresh charts, and email PNGs.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('syncLatestWaterGuruToSheet')">syncLatestWaterGuruToSheet()</button>
+            <p class="test-desc">Log latest WaterGuru Cloud reading to the sheet without emailing.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('buildWaterGuruCharts')">buildWaterGuruCharts()</button>
+            <p class="test-desc">Rebuild the five 365-day time-series charts on the Charts tab.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">OCR &amp; Screenshot Tests</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testLatestFormScreenshot')">testLatestFormScreenshot()</button>
+            <p class="test-desc">Re-run OCR on the most recent Google Form screenshot submission.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('processLesliesDriveFile')">processLesliesDriveFile()</button>
+            <p class="test-desc">Run Drive OCR on the sample Leslie's Water Analysis image.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Quota &amp; SMS Diagnostics</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('checkEmailQuota')">checkEmailQuota()</button>
+            <p class="test-desc">Check remaining daily Gmail/MailApp recipient quota.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('checkTwilioProperties')">checkTwilioProperties()</button>
+            <p class="test-desc">Verify which Twilio Script Properties are configured.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('checkTextbeltProperties')">checkTextbeltProperties()</button>
+            <p class="test-desc">Verify which Textbelt Script Properties are configured.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testTwilioSms')">testTwilioSms()</button>
+            <p class="test-desc">Send the latest report URL via Twilio to the test number.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('testTextbeltSms')">testTextbeltSms()</button>
+            <p class="test-desc">Send the latest report URL via Textbelt to the test number.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Live Polling &amp; Scheduled Jobs</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('pollWaterGuruCloud')">pollWaterGuruCloud()</button>
+            <p class="test-desc">Check WaterGuru Cloud for a new reading, log it, and send report if newer.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('checkDriveFolderAndSendDosing')">checkDriveFolderAndSendDosing()</button>
+            <p class="test-desc">Scan watched Drive folder for new pool images, send reports, and archive them.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('sendWeeklyWaterGuruCharts')">sendWeeklyWaterGuruCharts()</button>
+            <p class="test-desc">Refresh the 365-day charts and email them as inline PNGs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Setup &amp; Triggers</h2>
+        <div class="grid">
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('setupWaterGuruSheet')">setupWaterGuruSheet()</button>
+            <p class="test-desc">Create or verify the WaterGuru Cloud Log spreadsheet and return its URL.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('getLatestWebAppReportLink')">getLatestWebAppReportLink()</button>
+            <p class="test-desc">Return the deployed Safari Web App URL for the latest report.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('setupWaterGuruCloudTrigger')">setupWaterGuruCloudTrigger()</button>
+            <p class="test-desc">Install the 5-minute WaterGuru Cloud polling trigger (replaces existing).</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('setupDriveFolderTrigger')">setupDriveFolderTrigger()</button>
+            <p class="test-desc">Install the 15-minute Drive folder watcher trigger (replaces existing).</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('removeDriveFolderTrigger')">removeDriveFolderTrigger()</button>
+            <p class="test-desc">Remove the scheduled Drive folder watcher trigger.</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('setupFormTrigger')">setupFormTrigger()</button>
+            <p class="test-desc">Attach the Google Form screenshot onFormSubmit trigger (replaces existing).</p>
+          </div>
+          <div class="test-card">
+            <button type="button" class="test-btn" onclick="runTest('setupWeeklyChartsTrigger')">setupWeeklyChartsTrigger()</button>
+            <p class="test-desc">Install the weekly Sunday 8 AM charts email trigger (replaces existing).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentTestMode = <?= testMode ? 'true' : 'false' ?>;
+    var passcodeConfigured = <?= passcodeConfigured ? 'true' : 'false' ?>;
+    var unlockedPasscode = '';
+    var PASSCODE_STORAGE_KEY = 'clearwater_test_page_passcode';
+
+    function showLockError(msg) {
+      var errEl = document.getElementById('lockError');
+      if (!errEl) return;
+      if (msg) {
+        errEl.textContent = msg;
+        errEl.className = 'lock-error show';
+      } else {
+        errEl.textContent = '';
+        errEl.className = 'lock-error';
+      }
+    }
+
+    function showRunnerPanel() {
+      document.getElementById('lockPanel').style.display = 'none';
+      document.getElementById('runnerPanel').style.display = 'grid';
+    }
+
+    function lockTestPage(errorMessage) {
+      unlockedPasscode = '';
+      try {
+        sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+      } catch (e) {}
+      document.getElementById('runnerPanel').style.display = 'none';
+      document.getElementById('lockPanel').style.display = 'grid';
+      var input = document.getElementById('passcodeInput');
+      if (input) input.value = '';
+      showLockError(errorMessage || '');
+    }
+
+    function verifyAndUnlock(passcode, silent) {
+      var unlockBtn = document.getElementById('unlockBtn');
+      if (unlockBtn) unlockBtn.disabled = true;
+      showLockError('');
+
+      google.script.run
+        .withSuccessHandler(function () {
+          if (unlockBtn) unlockBtn.disabled = false;
+          unlockedPasscode = passcode;
+          try {
+            sessionStorage.setItem(PASSCODE_STORAGE_KEY, passcode);
+          } catch (e) {}
+          showRunnerPanel();
+        })
+        .withFailureHandler(function (err) {
+          if (unlockBtn) unlockBtn.disabled = false;
+          try {
+            sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+          } catch (e) {}
+          if (!silent) {
+            showLockError(err && err.message ? err.message : 'Unable to unlock Test Page.');
+          }
+        })
+        .verifyTestPageAccess(passcode);
+    }
+
+    function handleUnlockSubmit(e) {
+      e.preventDefault();
+      var input = document.getElementById('passcodeInput');
+      var val = input ? String(input.value || '').trim() : '';
+      if (!val) {
+        showLockError('Please enter your Test Page passcode.');
+        return;
+      }
+      verifyAndUnlock(val, false);
+    }
+
+    function updateTestModeUi(enabled) {
+      currentTestMode = Boolean(enabled);
+      var badgeEl = document.getElementById('testModeBadge');
+      var descEl = document.getElementById('testModeDesc');
+      var enableBtn = document.getElementById('enableTestModeBtn');
+      var disableBtn = document.getElementById('disableTestModeBtn');
+
+      badgeEl.textContent = 'Test Mode: ' + (currentTestMode ? 'ON' : 'OFF');
+      badgeEl.className = 'mode-badge ' + (currentTestMode ? 'mode-on' : 'mode-off');
+      descEl.textContent = currentTestMode
+        ? 'Emails and SMS route to test recipients only.'
+        : 'Emails and SMS route to live recipients.';
+      enableBtn.disabled = currentTestMode;
+      disableBtn.disabled = !currentTestMode;
+    }
+
+    function setButtonsDisabled(disabled) {
+      var buttons = document.querySelectorAll('.test-btn');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = disabled;
+      }
+      var enableBtn = document.getElementById('enableTestModeBtn');
+      var disableBtn = document.getElementById('disableTestModeBtn');
+      if (disabled) {
+        enableBtn.disabled = true;
+        disableBtn.disabled = true;
+      } else {
+        updateTestModeUi(currentTestMode);
+      }
+    }
+
+    function runTest(fnName) {
+      var titleEl = document.getElementById('outputTitle');
+      var pillEl = document.getElementById('statusPill');
+      var logEl = document.getElementById('outputLog');
+
+      titleEl.textContent = 'Running ' + fnName + '()...';
+      pillEl.textContent = 'Running';
+      pillEl.className = 'status-pill status-running';
+      logEl.textContent = 'Executing on Apps Script server...';
+      setButtonsDisabled(true);
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          var payload = res && res.result !== undefined ? res.result : res;
+          if (payload && typeof payload.testMode === 'boolean') {
+            currentTestMode = payload.testMode;
+          }
+          setButtonsDisabled(false);
+          titleEl.textContent = fnName + '() completed at ' + (res && res.completedAt ? res.completedAt : '');
+          pillEl.textContent = 'Success';
+          pillEl.className = 'status-pill status-ok';
+          logEl.textContent = JSON.stringify(payload, null, 2);
+        })
+        .withFailureHandler(function (err) {
+          var message = err && err.message ? err.message : String(err);
+          setButtonsDisabled(false);
+          if (/^Unauthorized:|passcode/i.test(message)) {
+            lockTestPage(message);
+            return;
+          }
+          titleEl.textContent = fnName + '() failed';
+          pillEl.textContent = 'Error';
+          pillEl.className = 'status-pill status-err';
+          logEl.textContent = message;
+        })
+        .runWebAppTestFunction(fnName, unlockedPasscode);
+    }
+
+    if (passcodeConfigured) {
+      try {
+        var savedPasscode = sessionStorage.getItem(PASSCODE_STORAGE_KEY);
+        if (savedPasscode) {
+          verifyAndUnlock(savedPasscode, true);
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>

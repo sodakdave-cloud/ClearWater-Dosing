@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --nav-bg: #0f172a;
+      --nav-text: #ffffff;
+      --nav-muted: #94a3b8;
+      --primary: #0369a1;
+      --primary-hover: #0284c7;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .page-content {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 clamp(12px, 2.5vw, 24px);
+    }
+
+    .test-mode-banner {
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .test-mode-banner a {
+      color: #92400e;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .report-meta {
+      width: 100%;
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .report-wrap {
+      width: 100%;
+    }
+
+    .report-wrap > div {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    .empty-state {
+      width: 100%;
+      margin: 24px 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    @media (max-width: 640px) {
+      .report-meta {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <?!= renderNavHeader_(portalData, activePage) ?>
+
+  <main class="page-content">
+    <? if (portalData.testMode) { ?>
+      <div class="test-mode-banner" role="status">
+        <span><strong>Test Mode: ON</strong> — Emails and SMS route to test recipients only.</span>
+        <a href="<?= portalData.testPageUrl ?>" target="_top">Manage on Test Page</a>
+      </div>
+    <? } ?>
+
+    <? if (portalData.hasReport) { ?>
+      <div class="report-meta">
+        <?= portalData.latestReportName ?>
+        <? if (portalData.latestReportDate) { ?> · <?= portalData.latestReportDate ?><? } ?>
+      </div>
+      <div class="report-wrap">
+        <?!= portalData.latestReportHtml ?>
+      </div>
+    <? } else { ?>
+      <div class="empty-state">
+        <h2>No Dosing Report Yet</h2>
+        <p>
+          No HTML dosing report has been saved to Drive yet. Open the Test Page to run
+          <code>testWaterGuruCloud()</code> or wait for the next scheduled reading.
+        </p>
+        <a class="btn" href="<?= portalData.testPageUrl ?>" target="_top">Go to Test Page</a>
+      </div>
+    <? } ?>
+  </main>
+</body>
+</html>

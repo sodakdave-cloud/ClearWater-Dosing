@@ -315,7 +315,8 @@ function buildEmptyReportHtmlOutput_() {
 function buildWebAppHtmlOutput_(html) {
   return HtmlService.createHtmlOutput(html)
     .setTitle('ClearWater Dosing Report')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function buildPortalHtmlOutput_() {
@@ -325,7 +326,8 @@ function buildPortalHtmlOutput_() {
   return template
     .evaluate()
     .setTitle('ClearWater Dosing — Latest Report')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function buildSheetPageHtmlOutput_() {
@@ -336,7 +338,8 @@ function buildSheetPageHtmlOutput_() {
   return template
     .evaluate()
     .setTitle('ClearWater Dosing — Logger Sheet')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function buildChartsPageHtmlOutput_() {
@@ -347,7 +350,8 @@ function buildChartsPageHtmlOutput_() {
   return template
     .evaluate()
     .setTitle('ClearWater Dosing — Pool Health Charts')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function buildReorderPageHtmlOutput_() {
@@ -358,7 +362,8 @@ function buildReorderPageHtmlOutput_() {
   return template
     .evaluate()
     .setTitle('ClearWater Dosing — Quick Reorder')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function parseOptionalFloat_(val) {
@@ -399,7 +404,8 @@ function buildReferencePageHtmlOutput_(templateName, pageTitle, pageKey) {
   return template
     .evaluate()
     .setTitle(pageTitle)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function include(filename) {
@@ -534,7 +540,8 @@ function buildTestPageHtmlOutput_() {
   return template
     .evaluate()
     .setTitle('ClearWater Dosing — Test Runner')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function extractBodyInnerHtml_(fullHtml) {

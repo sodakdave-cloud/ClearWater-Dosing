@@ -225,14 +225,6 @@
     }
 
     .cw-table th { background: #f8fafc; font-weight: 700; }
-
-    .cw-frame-fallback {
-      width: 100%;
-      min-height: 78vh;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -247,9 +239,9 @@
         <button type="button" id="tab-reorder" class="cw-tab-btn" onclick="showTab('reorder')">Quick Reorder</button>
         <button type="button" id="tab-ranges" class="cw-tab-btn" onclick="showTab('ranges')">Target Ranges</button>
         <button type="button" id="tab-equipment" class="cw-tab-btn" onclick="showTab('equipment')">Equipment</button>
-        <a id="nav-charts-link" href="#" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Charts &#8599;</a>
-        <a id="nav-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Logger Sheet &#8599;</a>
-        <a id="nav-upload-link" href="#" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Upload Screenshot &#8599;</a>
+        <a id="nav-charts-link" href="https://google.com" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Charts &#8599;</a>
+        <a id="nav-sheet-link" href="https://google.com" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Logger Sheet &#8599;</a>
+        <a id="nav-upload-link" href="https://google.com" target="_blank" rel="noopener noreferrer" class="cw-ext-btn">Upload Screenshot &#8599;</a>
       </nav>
     </div>
   </header>
@@ -261,7 +253,7 @@
     <section id="view-report" class="cw-view">
       <div class="cw-status-bar">
         <span id="cw-report-meta"></span>
-        <button type="button" class="cw-refresh-btn" onclick="loadPortalData()">Refresh Data</button>
+        <button type="button" class="cw-refresh-btn" onclick="loadPortalData(0)">Refresh Data</button>
       </div>
       <div id="cw-report-container"></div>
     </section>
@@ -385,21 +377,21 @@
       });
     }
 
-    async function loadPortalData() {
+    async function loadPortalData(retryCount) {
+      const attempt = retryCount || 0;
       const loadingEl = document.getElementById('cw-loading');
       const errorEl = document.getElementById('cw-error');
       loadingEl.style.display = 'block';
       errorEl.style.display = 'none';
 
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         loadingEl.style.display = 'none';
 
         if (!data || !data.ok || !data.portalData) {
-          errorEl.textContent = (data && data.error) ? data.error : 'Unable to load ClearWater Dosing data.';
-          errorEl.style.display = 'block';
-          return;
+          throw new Error((data && data.error) ? data.error : 'Invalid response payload');
         }
 
         const p = data.portalData;
@@ -424,13 +416,19 @@
         renderReorderLinks(data.reorderLinks || []);
         showTab(currentTab);
       } catch (err) {
+        if (attempt < 2) {
+          setTimeout(function () { loadPortalData(attempt + 1); }, 800);
+          return;
+        }
         loadingEl.style.display = 'none';
-        errorEl.textContent = 'Network error loading ClearWater Dosing report: ' + (err && err.message ? err.message : err);
+        errorEl.textContent = 'Unable to load ClearWater Dosing report (' + (err && err.message ? err.message : err) + '). Click Refresh Data to try again.';
         errorEl.style.display = 'block';
       }
     }
 
-    loadPortalData();
+    window.addEventListener('pageshow', function () {
+      loadPortalData(0);
+    });
   </script>
 </body>
 </html>
